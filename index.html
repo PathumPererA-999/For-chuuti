@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A letter for චූටි</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Sans+Sinhala:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--wood:#0e1b19;--amber:#ffd58a;--paper:#f6ecd4;--ink:#3b2b20;--wax:#a8282c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Caveat,'Noto Sans Sinhala',cursive;color:var(--paper);text-align:center;overflow-x:hidden;background:radial-gradient(circle at 90% 0,#ffb4503d,transparent 45%),repeating-linear-gradient(90deg,transparent 0 46px,#0006 46px 48px),var(--wood)}
+main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 18px}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1{font-size:2.3rem;font-weight:500}
+#env{width:min(88vw,360px);background:none;border:0;cursor:pointer;filter:drop-shadow(0 18px 20px #000a)}
+#env svg{width:100%;display:block}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-10px) rotate(-3deg)}75%{transform:translateX(10px) rotate(3deg)}}
+#clock{font-size:4rem;font-variant-numeric:tabular-nums;color:var(--amber);line-height:1}
+#hint,#msg{font-size:1.6rem}
+#msg{min-height:2rem;color:var(--amber)}
+#year{font-size:min(36vw,10rem);font-weight:700;color:var(--amber);text-shadow:0 0 30px #ffb450}
+#letter{width:min(100%,420px);background:var(--paper);color:var(--ink);text-align:left;padding:30px 24px;border-radius:4px;box-shadow:0 20px 40px #000b;font-size:1.85rem;line-height:1.3;animation:up 1s}
+#letter p{margin-bottom:18px}
+#letter .big{font-size:2.3rem;font-weight:700;color:var(--wax)}
+#ps{font-size:1.35rem;color:var(--wax);margin:0!important}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+#again{font:inherit;font-size:1.5rem;background:none;border:1px solid var(--amber);color:var(--amber);border-radius:30px;padding:4px 20px}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <section id="wait" style="display:contents">
+    <h1 id="title">a letter for චූටි</h1>
+    <button id="env" aria-label="Sealed envelope">
+      <svg viewBox="0 0 300 200">
+        <rect width="300" height="200" rx="8" fill="#efe1bd"/>
+        <path d="M0 200L130 95M300 200L170 95" stroke="#cdb98c" stroke-width="2" fill="none"/>
+        <path d="M0 0L150 122L300 0Z" fill="#f7edd2" stroke="#cdb98c" stroke-width="2"/>
+        <path d="M0 108H300" stroke="#5f8d7c" stroke-width="5"/>
+        <g fill="#5f8d7c"><ellipse cx="100" cy="100" rx="17" ry="6" transform="rotate(25 100 100)"/><ellipse cx="203" cy="117" rx="17" ry="6" transform="rotate(25 203 117)"/></g>
+        <g fill="#fffdf5"><circle cx="110" cy="115" r="8"/><circle cx="87" cy="110" r="6"/><circle cx="192" cy="98" r="8"/><circle cx="215" cy="103" r="6"/></g>
+        <circle cx="150" cy="112" r="30" fill="#a8282c"/><circle cx="150" cy="112" r="22" fill="none" stroke="#7c1a1f" stroke-width="3"/>
+        <text x="150" y="125" text-anchor="middle" font-size="38" font-family="Caveat,cursive" fill="#f3c3a8">1</text>
+      </svg>
+    </button>
+    <div id="clock"></div>
+    <p id="hint">opens at midnight</p>
+    <p id="msg" aria-live="polite"></p>
+  </section>
+  <div id="year" hidden>2027</div>
+  <article id="letter" hidden>
+    <p class="big">චූටි,</p>
+    <p>You’re my first text of 2027.<br>I planned it that way.</p>
+    <p class="big">New year you are my Number 1...forever and always❤️</p>
+    <p style="text-align:right">Yours,<br>Pathum</p>
+    <p id="ps"></p>
+  </article>
+  <button id="again" hidden>more fireworks</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let target=Date.parse('2027-01-01T00:00:00+05:30'),preview=false,opened=false,tries=0,taps=0;
+try{tries=+localStorage.getItem('tries2027')||0}catch(e){}
+let late=Date.now()>=target;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const two=n=>String(n).padStart(2,'0');
+function tick(){
+  if(opened)return;
+  const s=Math.ceil((target-Date.now())/1000);
+  if(s>0){
+    $('clock').textContent=s<=10?s:`${two(s/3600|0)}:${two(s%3600/60|0)}:${two(s%60)}`;
+  }else if(late){
+    $('clock').textContent='';$('hint').textContent='tap the seal to open';
+  }else open_();
+}
+function open_(){
+  opened=true;$('wait').style.display='none';$('wait').hidden=true;
+  $('year').hidden=false;show(6000);buzz([100,60,100,60,300]);
+  setTimeout(()=>{
+    $('year').hidden=true;$('letter').hidden=false;$('again').hidden=false;
+    $('ps').textContent=tries>1?`p.s. you tried to open this ${tries} times before midnight 😄`:tries?'p.s. you tried to open this once before midnight 😄':'p.s. i love you.';
+  },4500);
+}
+const nope=['nice try 😄','too slow','not yet, චූටි','patience…','it’s still sealed','wait for midnight ❤️'];
+let i=0;
+$('env').onclick=()=>{
+  if(Date.now()>=target){open_();return}
+  tries++;if(!preview){try{localStorage.setItem('tries2027',tries)}catch(e){}}
+  $('msg').textContent=nope[i++%nope.length];buzz(40);
+  const e=$('env');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');
+};
+// Secret test mode: tap the title 5 times
+$('title').onclick=()=>{if(++taps==5){preview=true;late=false;tries=0;target=Date.now()+8000;tick()}};
+const c=$('fx'),x=c.getContext('2d');let bits=[],until=0,running=false,last=0;
+function show(ms){until=performance.now()+ms;c.width=innerWidth;c.height=innerHeight;if(!running){running=true;requestAnimationFrame(frame)}}
+function frame(t){
+  x.clearRect(0,0,c.width,c.height);
+  if(t<until&&t-last>320){
+    last=t;const bx=Math.random()*c.width,by=Math.random()*c.height*.6,h=Math.random()*360;
+    for(let k=0;k<60;k++){const a=Math.random()*6.283,v=Math.random()*4+1;bits.push({x:bx,y:by,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,h})}
+  }
+  bits=bits.filter(b=>b.l>0);
+  for(const b of bits){b.x+=b.u;b.y+=b.v;b.v+=.04;b.l-=.015;x.globalAlpha=Math.max(b.l,0);x.fillStyle=`hsl(${b.h} 95% 68%)`;x.fillRect(b.x,b.y,3,3)}
+  if(t<until||bits.length)requestAnimationFrame(frame);else running=false;
+}
+$('again').onclick=()=>show(5000);
+tick();setInterval(tick,200);
+</script>
+</body>
+</html>
